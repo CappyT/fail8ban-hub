@@ -1,0 +1,7 @@
+# Written for fail8ban. Eleven answers 401 or 403 on a login path within a short time ban the client for 4h. Add the login path of your application to the list login-paths when it is missing.
+apiVersion: fail8ban.io/v1alpha1
+kind: Scenario
+metadata:
+  name: http-login-bruteforce
+spec:
+  builtin: http-login-bruteforce

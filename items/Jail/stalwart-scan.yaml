@@ -1,0 +1,17 @@
+# Written for fail8ban.
+# One Stalwart scan-ban event bans the address: Stalwart gives it only for a scanner command or
+# path. The input is the same regex parser as for the stalwart jail, with the group event.
+# security.ip-blocked stays out: it follows a ban that Stalwart already gave, and it can name a
+# real user.
+apiVersion: fail8ban.io/v1alpha1
+kind: Jail
+metadata:
+  name: stalwart-scan
+spec:
+  match:
+    field: 'event == "security.scan-ban"'
+  maxRetry: 1
+  findTime: 6h
+  banTime: 24h
+  banTimeGrowth: "2"
+  maxBanTime: 168h
