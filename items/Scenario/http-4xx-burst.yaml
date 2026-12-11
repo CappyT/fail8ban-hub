@@ -1,0 +1,7 @@
+# Written for fail8ban. 31 client errors (4xx) in a short burst ban the client for 1h.
+apiVersion: fail8ban.io/v1alpha1
+kind: Scenario
+metadata:
+  name: http-4xx-burst
+spec:
+  builtin: http-4xx-burst

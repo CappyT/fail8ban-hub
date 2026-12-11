@@ -1,0 +1,18 @@
+# Written for fail8ban.
+# Three Stalwart invalid EHLO events of one address within 6 hours. The EHLO scanners retry every 50
+# minutes or more, so a shorter window misses them. auth.failed stays out: a real IMAP user fails
+# there, and Stalwart blocks an address after its own auth failures.
+# The input is a regex parser that captures the group event, and the client address from remoteIp,
+# for example 203.0.113.10. The Stalwart log lines carry ANSI colour codes.
+apiVersion: fail8ban.io/v1alpha1
+kind: Jail
+metadata:
+  name: stalwart
+spec:
+  match:
+    field: 'event == "smtp.invalid-ehlo"'
+  maxRetry: 3
+  findTime: 6h
+  banTime: 24h
+  banTimeGrowth: "2"
+  maxBanTime: 168h

@@ -1,0 +1,46 @@
+items:
+  - kind: Jail
+    name: envoy-login
+    version: 1.0.0
+    description: Five failed logins (401) on /login, /signin or /sign_in within 10 minutes on an Envoy Gateway access log.
+    input: envoy-gateway
+  - kind: Jail
+    name: stalwart
+    version: 1.0.0
+    description: Three Stalwart invalid EHLO events within 6 hours.
+    input: regex
+  - kind: Jail
+    name: stalwart-scan
+    version: 1.0.0
+    description: One Stalwart scan-ban event.
+    input: regex
+  - kind: Jail
+    name: warpgate-ssh
+    version: 1.0.0
+    description: Five failed Warpgate SSH logins within 10 minutes.
+    input: json
+  - kind: Scenario
+    name: http-4xx-burst
+    version: 1.0.0
+    description: A burst of 31 client errors (4xx) on an HTTP access log.
+    input: envoy-gateway
+  - kind: Scenario
+    name: http-bad-user-agents
+    version: 1.0.0
+    description: Two requests within one hour with the user agent of a known scanner.
+    input: envoy-gateway
+  - kind: Scenario
+    name: http-login-bruteforce
+    version: 1.0.0
+    description: Repeated 401 or 403 answers on a login path.
+    input: envoy-gateway
+  - kind: Scenario
+    name: http-request-rate
+    version: 1.0.0
+    description: A client that sends more than 300 requests in a burst or a steady rate above 1 per second.
+    input: envoy-gateway
+  - kind: Scenario
+    name: http-scanner-paths
+    version: 1.0.0
+    description: Three probes of known scanner paths (.env, .git, wp-login.php and others) within one minute.
+    input: envoy-gateway
