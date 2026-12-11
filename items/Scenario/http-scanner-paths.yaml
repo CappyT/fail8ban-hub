@@ -1,0 +1,7 @@
+# Written for fail8ban. Three probes of known scanner paths within one minute overflow the bucket and ban the client for 4h. A site that serves WordPress removes /wp-login.php and /xmlrpc.php with a list patch.
+apiVersion: fail8ban.io/v1alpha1
+kind: Scenario
+metadata:
+  name: http-scanner-paths
+spec:
+  builtin: http-scanner-paths
