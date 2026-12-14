@@ -1,0 +1,7 @@
+# Written for fail8ban. A client that sends more than 300 requests in a burst, or more than 1 request per second for long enough, is banned for 1h. Set the capacity from your traffic.
+apiVersion: fail8ban.io/v1alpha1
+kind: Scenario
+metadata:
+  name: http-request-rate
+spec:
+  builtin: http-request-rate

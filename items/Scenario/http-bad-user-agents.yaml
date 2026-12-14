@@ -1,0 +1,7 @@
+# Written for fail8ban. Two requests within one hour with the user agent of a known scanner ban the client for 24h.
+apiVersion: fail8ban.io/v1alpha1
+kind: Scenario
+metadata:
+  name: http-bad-user-agents
+spec:
+  builtin: http-bad-user-agents

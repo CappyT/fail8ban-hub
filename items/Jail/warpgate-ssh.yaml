@@ -1,0 +1,16 @@
+# Written for fail8ban.
+# Five failed Warpgate SSH logins of one address within 10 minutes. Warpgate writes JSON with
+# log.format: json. The input is a json parser with peerField ip. JSON escapes the quotes in a
+# user name, so only the real message field matches the condition.
+apiVersion: fail8ban.io/v1alpha1
+kind: Jail
+metadata:
+  name: warpgate-ssh
+spec:
+  match:
+    field: 'message == "Recorded failed login attempt" and target == "warpgate_core::login_protection::service" and protocol == "SSH"'
+  maxRetry: 5
+  findTime: 10m
+  banTime: 24h
+  banTimeGrowth: "2"
+  maxBanTime: 168h
