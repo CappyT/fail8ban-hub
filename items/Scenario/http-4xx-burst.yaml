@@ -1,7 +1,13 @@
-# Written for fail8ban. 31 client errors (4xx) in a short burst ban the client for 1h.
+# Written for fail8ban.
+# 31 client errors (4xx) of one address in a short burst ban it for 1h. The bucket and the ban time
+# are those of the built-in http-4xx-burst. The filter leaves out the answers 401 and 404 on the
+# paths under /v2/: a normal docker push to a container registry gets many of them.
+# Other clients get bursts of 4xx in normal use too, for example WebDAV, CalDAV and S3 clients.
+# A site with such clients keeps the item in dry-run or uses an own scenario.
 apiVersion: fail8ban.io/v1alpha1
 kind: Scenario
 metadata:
   name: http-4xx-burst
 spec:
   builtin: http-4xx-burst
+  filter: 'status >= 400 and status < 500 and not (path startsWith "/v2/" and (status == 401 or status == 404))'

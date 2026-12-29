@@ -1,0 +1,19 @@
+# Written for fail8ban.
+# Ten failed Vaultwarden logins or wrong admin tokens of one address within 10 minutes ban it for 1h.
+# A client with an old saved password retries on its own: read the dry-run decisions first.
+# The regex reads the raw line and fits any parser. It needs Vaultwarden 1.37.4 or later.
+# Vaultwarden takes the client address from the header that IP_HEADER names. The proxy must set
+# that header itself. Envoy Gateway does not set the default header.
+# Behind Envoy Gateway without a client IP detection, set IP_HEADER=X-Envoy-External-Address.
+# With a client IP detection, set IP_HEADER=X-Forwarded-For and set IP_HEADER_TRUSTED_PROXIES to
+# the pod range of the proxy. When a CDN is in front, add the CDN ranges.
+apiVersion: fail8ban.io/v1alpha1
+kind: Jail
+metadata:
+  name: vaultwarden
+spec:
+  match:
+    regex: '^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+\]\[vaultwarden::api::(?:identity|admin)\]\[ERROR\] (?:Username or password is incorrect\. Try again|Invalid admin token)\. IP: <HOST>(?:\. Username: .*)?$'
+  maxRetry: 10
+  findTime: 10m
+  banTime: 1h

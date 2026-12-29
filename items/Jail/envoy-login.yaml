@@ -1,15 +1,17 @@
 # Written for fail8ban.
-# Five answers 401 on a login path within 10 minutes ban the client for 1h, then 2h, 4h and so on
-# up to 24h. The condition reads the parsed fields of the envoy-gateway preset: the status and the
-# request path before the query string. /api/v1/auth/login and /login?next=/ match, /loginx and
-# /?next=/login do not. /api/login/status matches too: a status poll that answers 401 counts.
+# Five failed logins of one address within 10 minutes ban it for 1h, then 2h, 4h and so on up to
+# 24h. A failed login is a POST with the answer 401 on a login path. The condition reads the
+# parsed fields of the envoy-gateway preset: the method, the status and the path. The path holds
+# the query string, so the expression reads the part before the first "?", in any letter case.
+# POST /api/v1/auth/login, /login?next=/, /users/sign_in and /Account/Login match.
+# /loginx and /?next=/login do not match. A GET and the answer 200 do not count.
 apiVersion: fail8ban.io/v1alpha1
 kind: Jail
 metadata:
   name: envoy-login
 spec:
   match:
-    field: 'status == 401 and path matches "^[^?]*/(login|signin|sign_in)([/?]|$)"'
+    field: 'method == "POST" and status == 401 and path matches "(?i)^[^?]*/(login|signin|sign_in)([/?]|$)"'
   maxRetry: 5
   findTime: 10m
   banTime: 1h

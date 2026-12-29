@@ -1,0 +1,21 @@
+# Written for fail8ban.
+# The paths of http-scanner-paths, plus the same secrets under any directory and every .php path.
+# Three probes within one minute ban the client for 4h. It counts every status.
+# Use it only where no site serves PHP. The entries also match the file views of a code hosting
+# site (Forgejo, Gitea, GitLab), the WebDAV sync of a folder with a git repository, and a query
+# string that ends with one of them.
+apiVersion: fail8ban.io/v1alpha1
+kind: Scenario
+metadata:
+  name: http-scanner-paths-wide
+spec:
+  builtin: http-scanner-paths
+  lists:
+    scanner-paths:
+      add:
+        - '*/.env'
+        - '*/.env.*'
+        - '*/.git/*'
+        - '*/.aws/*'
+        - '*/proc/self/environ'
+        - '*.php'

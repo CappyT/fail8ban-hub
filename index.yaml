@@ -1,8 +1,8 @@
 items:
   - kind: Jail
     name: envoy-login
-    version: 1.0.0
-    description: Five failed logins (401) on /login, /signin or /sign_in within 10 minutes on an Envoy Gateway access log.
+    version: 1.1.0
+    description: Five failed logins (POST with 401) on /login, /signin or /sign_in within 10 minutes on an Envoy Gateway access log.
     input: envoy-gateway
   - kind: Jail
     name: stalwart
@@ -15,19 +15,34 @@ items:
     description: One Stalwart scan-ban event.
     input: regex
   - kind: Jail
+    name: vaultwarden
+    version: 1.0.0
+    description: Ten failed Vaultwarden logins or wrong admin tokens within 10 minutes.
+    input: any
+  - kind: Jail
     name: warpgate-ssh
     version: 1.0.0
     description: Five failed Warpgate SSH logins within 10 minutes.
     input: json
+  - kind: Jail
+    name: warpgate-ssh-flood
+    version: 1.0.0
+    description: Twenty SSH connections to the TCPRoute warpgate-ssh within 10 minutes on an Envoy Gateway access log.
+    input: envoy-gateway
   - kind: Scenario
     name: http-4xx-burst
-    version: 1.0.0
-    description: A burst of 31 client errors (4xx) on an HTTP access log.
+    version: 1.1.0
+    description: A burst of 31 client errors (4xx) on an HTTP access log, without the 401 and 404 answers under /v2/.
     input: envoy-gateway
   - kind: Scenario
     name: http-bad-user-agents
     version: 1.0.0
     description: Two requests within one hour with the user agent of a known scanner.
+    input: envoy-gateway
+  - kind: Scenario
+    name: http-fake-browser
+    version: 1.0.0
+    description: Two requests within one hour with the JA4 of an HTTP library and the user agent of a browser.
     input: envoy-gateway
   - kind: Scenario
     name: http-login-bruteforce
@@ -43,4 +58,9 @@ items:
     name: http-scanner-paths
     version: 1.0.0
     description: Three probes of known scanner paths (.env, .git, wp-login.php and others) within one minute.
+    input: envoy-gateway
+  - kind: Scenario
+    name: http-scanner-paths-wide
+    version: 1.0.0
+    description: Three probes of scanner paths under any directory, or of any .php path, within one minute.
     input: envoy-gateway

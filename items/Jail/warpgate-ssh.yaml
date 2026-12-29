@@ -2,6 +2,8 @@
 # Five failed Warpgate SSH logins of one address within 10 minutes. Warpgate writes JSON with
 # log.format: json. The input is a json parser with peerField ip. JSON escapes the quotes in a
 # user name, so only the real message field matches the condition.
+# Only the proxy may reach the Warpgate port: Warpgate accepts a PROXY header from any peer. Set a
+# NetworkPolicy that allows only the proxy.
 apiVersion: fail8ban.io/v1alpha1
 kind: Jail
 metadata:

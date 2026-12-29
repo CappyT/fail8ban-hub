@@ -1,0 +1,7 @@
+# Written for fail8ban. Two requests within one hour from a TLS client with the JA4 of an HTTP library and the user agent of a browser ban the client for 4h. It needs fail8ban v0.7.0 or later and the JA4 setting of the gateway: without the JA4 in the access log it matches nothing.
+apiVersion: fail8ban.io/v1alpha1
+kind: Scenario
+metadata:
+  name: http-fake-browser
+spec:
+  builtin: http-fake-browser

@@ -3,6 +3,9 @@
 # path. The input is the same regex parser as for the stalwart jail, with the group event.
 # security.ip-blocked stays out: it follows a ban that Stalwart already gave, and it can name a
 # real user.
+# It needs Stalwart 1.3.0 or later. Stalwart must take the HTTP client address from the peer, from
+# PROXY protocol, or from X-Forwarded-For with the correct hop count. Behind Envoy, Stalwart must
+# not take it from the header Forwarded.
 apiVersion: fail8ban.io/v1alpha1
 kind: Jail
 metadata:

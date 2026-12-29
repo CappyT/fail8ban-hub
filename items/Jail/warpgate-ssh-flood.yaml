@@ -1,0 +1,21 @@
+# Written for fail8ban.
+# Twenty SSH connections of one address to Warpgate within 10 minutes. Warpgate logs a connection
+# that closes before the authentication without the client address, so the jail warpgate-ssh misses
+# it. This jail counts the TCP access log lines of Envoy Gateway instead.
+# It reads the TCPRoute from upstream_cluster: the route must have the name warpgate-ssh, in any
+# namespace. The access log format needs the field upstream_cluster: "%UPSTREAM_CLUSTER%".
+# The listener of the route must be port 22. Browsers refuse to connect to port 22, and they
+# accept other ports such as 2222. An automation that opens many SSH sessions from one address
+# needs an exclusion.
+apiVersion: fail8ban.io/v1alpha1
+kind: Jail
+metadata:
+  name: warpgate-ssh-flood
+spec:
+  match:
+    field: 'upstream_cluster matches "^tcproute/[^/]+/warpgate-ssh/"'
+  maxRetry: 20
+  findTime: 10m
+  banTime: 24h
+  banTimeGrowth: "2"
+  maxBanTime: 168h
