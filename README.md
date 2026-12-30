@@ -22,7 +22,7 @@ The input column is the type of log input that the item needs. None of the items
 | Jail | `vaultwarden` | 1.0.0 | `any` | Ten failed Vaultwarden logins or wrong admin tokens within 10 minutes. |
 | Jail | `warpgate-ssh` | 1.0.0 | `json` | Five failed Warpgate SSH logins within 10 minutes. |
 | Jail | `warpgate-ssh-flood` | 1.0.0 | `envoy-gateway` | Twenty SSH connections to the TCPRoute `warpgate-ssh` within 10 minutes. |
-| Scenario | `http-4xx-burst` | 1.1.0 | `envoy-gateway` | A burst of 31 client errors (4xx), without the 401 and 404 answers under `/v2/`. |
+| Scenario | `http-4xx-burst` | 1.2.0 | `envoy-gateway` | A burst of 31 client errors (4xx), without the 401 and 404 answers under `/v2/` and without the requests of a page of another site. |
 | Scenario | `http-bad-user-agents` | 1.0.0 | `envoy-gateway` | Two requests within one hour with the user agent of a known scanner. |
 | Scenario | `http-fake-browser` | 1.0.0 | `envoy-gateway` | Two requests within one hour with the JA4 of an HTTP library and the user agent of a browser. |
 | Scenario | `http-login-bruteforce` | 1.0.0 | `envoy-gateway` | Repeated 401 or 403 answers on a login path. |
@@ -30,7 +30,7 @@ The input column is the type of log input that the item needs. None of the items
 | Scenario | `http-scanner-paths` | 1.0.0 | `envoy-gateway` | Three probes of known scanner paths within one minute. |
 | Scenario | `http-scanner-paths-wide` | 1.0.0 | `envoy-gateway` | Three probes of scanner paths under any directory, or of any `.php` path, within one minute. |
 
-The scenarios name a built-in scenario (`builtin:`), so each one follows the lists and the bucket of the fail8ban release that runs it. `http-4xx-burst` keeps the bucket of the built-in and sets its own filter: it leaves out the answers 401 and 404 under `/v2/`, which a normal `docker push` to a container registry gets. WebDAV, CalDAV and S3 clients also get bursts of 4xx in normal use. A site with such clients keeps `http-4xx-burst` in dry-run or uses an own scenario. `http-scanner-paths-wide` adds entries to the list of `http-scanner-paths`, for sites that serve no PHP. `http-fake-browser` needs fail8ban v0.7.0 or later and the JA4 setting of the gateway.
+The scenarios name a built-in scenario (`builtin:`), so each one follows the lists and the bucket of the fail8ban release that runs it. `http-4xx-burst` keeps the bucket of the built-in and sets its own filter: it leaves out the answers 401 and 404 under `/v2/`, which a normal `docker push` to a container registry gets. Like the built-in, it skips the requests of a page of another site, see [the http-4xx-burst requirements](#http-4xx-burst). WebDAV, CalDAV and S3 clients also get bursts of 4xx in normal use. A site with such clients keeps `http-4xx-burst` in dry-run or uses an own scenario. `http-scanner-paths-wide` adds entries to the list of `http-scanner-paths`, for sites that serve no PHP. `http-fake-browser` needs fail8ban v0.7.0 or later and the JA4 setting of the gateway.
 
 The stalwart jails need a `regex` parser with an `event` group, and `warpgate-ssh` needs a `json` parser, as in `charts/fail8ban/examples` of fail8ban. `vaultwarden` matches the raw line, so it fits any parser. The comment at the top of each item file says what the item needs.
 
@@ -47,6 +47,11 @@ spec:
       remove:
         - x-envoy-original-path
 ```
+
+### http-4xx-burst
+
+- fail8ban v0.8.0 or later. The filter uses `exists`, which fail8ban v0.7.0 and earlier refuse. On such a release, the subscription reports the item as `Invalid` and deletes its resource `hub-http-4xx-burst`, so the earlier version of the item stops too. Pin the tag v1.2.0 until fail8ban runs v0.8.0.
+- The access log format of the gateway needs the field `sec-fetch-site: "%REQ(SEC-FETCH-SITE)%"`, and `ja4` with the JA4 setting, see [the access log](https://github.com/CappyT/fail8ban/blob/main/docs/gateway.md#the-access-log) and [requests of another site](https://github.com/CappyT/fail8ban/blob/main/docs/scenarios.md#requests-of-another-site). Without `sec-fetch-site`, the item counts every 4xx, and a page of another site can get its visitors banned. Without `ja4`, the item skips a script that forges the header.
 
 ### vaultwarden
 
@@ -71,7 +76,7 @@ spec:
 
 ## Subscribe
 
-This subscription reads the default hub of the fail8ban chart, pinned to the tag v1.2.0. It runs `envoy-login` live at version 1.1.0 with the content of that digest, and `http-scanner-paths` in dry-run:
+This subscription reads the default hub of the fail8ban chart, pinned to the tag v1.3.0. It runs `envoy-login` live at version 1.1.0 with the content of that digest, and `http-scanner-paths` in dry-run:
 
 ```yaml
 apiVersion: fail8ban.io/v1alpha1
@@ -82,7 +87,7 @@ metadata:
 spec:
   repository:
     ref:
-      tag: v1.2.0
+      tag: v1.3.0
   items:
     - kind: Jail
       name: envoy-login
@@ -112,7 +117,7 @@ Verify a tag with git:
 
 ```sh
 echo 'fail8ban-hub namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGr+QimgOq3iL/Wfeh13pkQSaW4J9ATiKRUTjIBs4D/m' > allowed_signers
-git -c gpg.ssh.allowedSignersFile=allowed_signers verify-tag v1.2.0
+git -c gpg.ssh.allowedSignersFile=allowed_signers verify-tag v1.3.0
 ```
 
 ## License

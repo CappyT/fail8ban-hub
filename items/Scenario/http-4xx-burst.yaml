@@ -1,7 +1,12 @@
-# Written for fail8ban.
+# Written for fail8ban. It needs fail8ban v0.8.0 or later: v0.7.0 and earlier refuse the filter, because it uses exists.
 # 31 client errors (4xx) of one address in a short burst ban it for 1h. The bucket and the ban time
 # are those of the built-in http-4xx-burst. The filter leaves out the answers 401 and 404 on the
 # paths under /v2/: a normal docker push to a container registry gets many of them.
+# The filter also skips the requests of a page of another site, as the built-in does: a line whose
+# secFetchSite is cross-site or same-site, unless its ja4 is in the list library-ja4 of the built-in.
+# The skip needs the log field sec-fetch-site of the envoy-gateway preset, and ja4 with the JA4 setting
+# of the gateway. Without sec-fetch-site, the item counts every 4xx. Without ja4, it skips every line
+# with the header, also the line of a script that forges it.
 # Other clients get bursts of 4xx in normal use too, for example WebDAV, CalDAV and S3 clients.
 # A site with such clients keeps the item in dry-run or uses an own scenario.
 apiVersion: fail8ban.io/v1alpha1
@@ -10,4 +15,4 @@ metadata:
   name: http-4xx-burst
 spec:
   builtin: http-4xx-burst
-  filter: 'status >= 400 and status < 500 and not (path startsWith "/v2/" and (status == 401 or status == 404))'
+  filter: 'status >= 400 and status < 500 and not (path startsWith "/v2/" and (status == 401 or status == 404)) and not (exists secFetchSite and (secFetchSite == "cross-site" or secFetchSite == "same-site") and not (exists ja4 and ja4 in list("library-ja4")))'
